@@ -3,6 +3,7 @@ import { NewItemModal } from './components/NewItemModal'
 import { NewSubtaskModal } from './components/NewSubtaskModal'
 import { EditModal } from './components/EditModal'
 import { ConfigModal } from './components/ConfigModal'
+import { SessionModal } from './components/SessionModal'
 import { Footer } from './components/Footer'
 
 import { useSelector } from 'react-redux'
@@ -11,7 +12,7 @@ import { modals } from './Store/sliceModals'
 import GlobalStyle from './styles/global'
 
 const App = () => {
-  const { newItemModal, newSubtaskModal, editModal, configModal } = useSelector(modals)
+  const { newItemModal, newSubtaskModal, editModal, configModal, sessionModal } = useSelector(modals)
 
   return (
     <div className='App'>
@@ -28,10 +29,13 @@ const App = () => {
               configModal ?
                 <ConfigModal />
                 :
-                <>
-                  <Board />
-                  <Footer />
-                </>
+                sessionModal ?
+                  <SessionModal />
+                  :
+                  <>
+                    <Board />
+                    <Footer />
+                  </>
       }
       <GlobalStyle />
     </div>

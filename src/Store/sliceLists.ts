@@ -1,32 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { RootState } from '.'
 import { idGenerator } from '../idGenerator'
+import { currentSession, saveLists, Lists } from './storage'
 
-export interface Subtask {
-  id: string
-  content: string
-  done: boolean
-}
-
-export interface ListItem {
-  id: string
-  content: string
-  subtasks: Subtask[]
-}
-
-interface Lists {
-  title: string
-  items: ListItem[]
-}
+export type { Subtask, ListItem, Lists } from './storage'
 
 interface State {
   lists: Lists[]
   // ids of the items showing their subtasks (not saved, every item starts closed)
   expandedItems: string[]
-}
-
-interface SavedState {
-  lists: Lists[]
 }
 
 export const edit = {
@@ -36,41 +18,13 @@ export const edit = {
   value: ''
 }
 
-const defaultLists: Lists[] = [
-  { title: 'todo', items: [] },
-  { title: 'doing', items: [] },
-  { title: 'done', items: [] }
-]
-
-// items saved before the subtasks feature don't have the "subtasks" key, and
-// subtasks saved before the checkbox don't have the "done" key
-const loadLists = (): Lists[] => {
-  const localStorageState = localStorage.getItem('@lists')
-
-  if (!localStorageState) return defaultLists
-
-  try {
-    const savedState: SavedState = JSON.parse(localStorageState)
-
-    return savedState.lists.map(list => ({
-      ...list,
-      items: list.items.map(item => ({
-        ...item,
-        subtasks: (item.subtasks ?? []).map(subtask => ({ ...subtask, done: !!subtask.done }))
-      }))
-    }))
-  } catch {
-    return defaultLists
-  }
-}
-
 const initialState: State = {
-  lists: loadLists(),
+  lists: currentSession().lists,
   expandedItems: []
 }
 
 const save = (state: State) => {
-  localStorage.setItem('@lists', JSON.stringify({ lists: state.lists }))
+  saveLists(state.lists)
 }
 
 const slice = createSlice({

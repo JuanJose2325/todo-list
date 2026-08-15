@@ -7,6 +7,7 @@ interface State {
   editModal: boolean
   configModal: boolean
   newSubtaskModal: boolean
+  sessionModal: boolean
 }
 
 export const newSubtask = {
@@ -15,11 +16,18 @@ export const newSubtask = {
   itemContent: ''
 }
 
+export const sessionEdit = {
+  mode: 'add' as 'add' | 'rename',
+  id: '',
+  name: ''
+}
+
 const initialState: State = {
   newItemModal: false,
   editModal: false,
   configModal: false,
-  newSubtaskModal: false
+  newSubtaskModal: false,
+  sessionModal: false
 }
 
 const slice = createSlice({
@@ -49,11 +57,19 @@ const slice = createSlice({
         newSubtask.itemContent = payload.itemContent
       }
       return { ...state, newSubtaskModal: !state.newSubtaskModal }
+    },
+    sessionModal: (state, { payload }) => {
+      if (payload) {
+        sessionEdit.mode = payload.mode
+        sessionEdit.id = payload.id ?? ''
+        sessionEdit.name = payload.name ?? ''
+      }
+      return { ...state, sessionModal: !state.sessionModal }
     }
   }
 })
 
-export const { newItemModal, editModal, configModal, newSubtaskModal } = slice.actions
+export const { newItemModal, editModal, configModal, newSubtaskModal, sessionModal } = slice.actions
 
 export const modals = ({ modals }: RootState) => modals
 
