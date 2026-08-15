@@ -45,22 +45,74 @@ export const Box = styled.div`
 export const Body = styled.div`
   background: ${colors.glass};
   padding: 30px 10px 20px;
-  
+
   div{
     width: 100%;
   }
-  
+
   input {
     font-size: 20px;
     padding: 0 20px;
     width: 100%;
     height: 50px;
   }
+
+  span {
+    display: block;
+    padding-bottom: 12px;
+    font-size: 14px;
+    opacity: 0.7;
+  }
+
+  textarea {
+    width: 100%;
+    height: 180px;
+    padding: 10px;
+    resize: none;
+
+    font-family: monospace;
+    font-size: 14px;
+    text-align: left;
+    color: ${colors.color};
+
+    border: none;
+    outline: none;
+    border-radius: 0.75rem;
+    background: ${colors.background};
+    filter: brightness(1.05);
+
+    &::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #fff5;
+    }
+  }
 `
 
-export const Buttons = styled.div`
+export const Error = styled.p`
+  padding-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+`
+
+export const IconButton = styled.button`
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+
+  height: 30px;
+  width: 30px;
+  background: none;
+  border: none;
+  border-radius: 0;
+`
+
+export const Buttons = styled.div<{ $single?: boolean }>`
+  display: flex;
+  justify-content: ${({ $single }) => $single ? 'center' : 'space-between'};
   flex-wrap: wrap;
 
   background: ${colors.glass};

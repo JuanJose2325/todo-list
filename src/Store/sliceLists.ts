@@ -82,6 +82,22 @@ const slice = createSlice({
       state.lists[payload.index].items.push({ id: idGenerator(), content: payload.value, subtasks: [] })
       save(state)
     },
+    importItems: (state, { payload }) => {
+      payload.lists.forEach((list: any) => {
+        list.items.forEach((item: any) => {
+          state.lists[list.index].items.push({
+            id: idGenerator(),
+            content: item.content,
+            subtasks: item.subtasks.map((subtask: any) => ({
+              id: idGenerator(),
+              content: subtask.content,
+              done: subtask.done
+            }))
+          })
+        })
+      })
+      save(state)
+    },
     editItem: (state, { payload }) => {
       const item = state.lists[edit.listIndex].items[edit.itemIndex]
 
@@ -146,6 +162,7 @@ const slice = createSlice({
 
 export const {
   addNewItem,
+  importItems,
   deleteItem,
   editItem,
   moveCard,
