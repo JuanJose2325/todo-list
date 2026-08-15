@@ -1,10 +1,12 @@
-import { Container, Buttons } from './styles'
+import { Container, Row, Toggle, Buttons, Subtasks, AddSubtaskButton } from './styles'
 
-import { useDispatch } from 'react-redux'
-import { deleteItem } from '../../Store/sliceLists'
-import { editModal } from '../../Store/sliceModals'
+import { useDispatch, useSelector } from 'react-redux'
+import { deleteItem, toggleSubtasks, state } from '../../Store/sliceLists'
+import { editModal, newSubtaskModal } from '../../Store/sliceModals'
 
-import { FaRegEdit, FaRegTrashAlt } from 'react-icons/fa'
+import { Subtask } from '../Subtask'
+
+import { FaCaretRight, FaRegEdit, FaRegTrashAlt } from 'react-icons/fa'
 import { BsList } from 'react-icons/bs'
 
 import { Draggable, DraggableProvided } from 'react-beautiful-dnd'
@@ -15,11 +17,20 @@ interface itemProps {
   listItem: {
     id: string
     content: string
+    subtasks?: {
+      id: string
+      content: string
+    }[]
   }
 }
 
 export const Item = ({ index, listIndex, listItem }: itemProps) => {
+  const { expandedItems } = useSelector(state)
+
   const dispatch = useDispatch()
+
+  const isOpen = expandedItems.includes(listItem.id)
+  const subtasks = listItem.subtasks ?? []
 
   const handleDeleteItem = (listIndex: number, index: number) => {
     dispatch(deleteItem({ listIndex, index }))
@@ -27,6 +38,14 @@ export const Item = ({ index, listIndex, listItem }: itemProps) => {
 
   const openEditModal = () => {
     dispatch(editModal({ listIndex, index, value: listItem.content }))
+  }
+
+  const openNewSubtaskModal = () => {
+    dispatch(newSubtaskModal({ listIndex, index, itemContent: listItem.content }))
+  }
+
+  const handleToggleSubtasks = () => {
+    dispatch(toggleSubtasks(listItem.id))
   }
 
   return (
@@ -38,18 +57,49 @@ export const Item = ({ index, listIndex, listItem }: itemProps) => {
           ref={provided.innerRef}
           style={{ ...provided.draggableProps.style }}
         >
-          <BsList size={24} />
-          <p>
-            {listItem.content}
-          </p>
-          <Buttons>
-            <button onClick={openEditModal}>
-              <FaRegEdit size={22} />
-            </button>
-            <button onClick={() => handleDeleteItem(listIndex, index)}>
-              <FaRegTrashAlt size={20} />
-            </button>
-          </Buttons>
+          <Row>
+            <BsList size={24} />
+            <Toggle
+              onClick={handleToggleSubtasks}
+              $isOpen={isOpen}
+              title={isOpen ? 'hide subtasks' : 'show subtasks'}
+            >
+              <FaCaretRight size={18} />
+              {subtasks.length > 0 && <span>{subtasks.length}</span>}
+            </Toggle>
+            <p>
+              {listItem.content}
+            </p>
+            <Buttons>
+              <button onClick={openEditModal} title='edit item'>
+                <FaRegEdit size={22} />
+              </button>
+              <button onClick={() => handleDeleteItem(listIndex, index)} title='delete item'>
+                <FaRegTrashAlt size={20} />
+              </button>
+            </Buttons>
+          </Row>
+          {
+            isOpen &&
+            <Subtasks>
+              <ul>
+                {
+                  subtasks.map((subtask, subtaskIndex) =>
+                    <Subtask
+                      key={subtask.id}
+                      subtask={subtask}
+                      subtaskIndex={subtaskIndex}
+                      itemIndex={index}
+                      listIndex={listIndex}
+                    />
+                  )
+                }
+              </ul>
+              <AddSubtaskButton onClick={openNewSubtaskModal}>
+                <p>new subtask</p>
+              </AddSubtaskButton>
+            </Subtasks>
+          }
         </Container >
       )}
     </Draggable >

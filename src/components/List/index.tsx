@@ -12,7 +12,11 @@ interface Props {
     title: string
     items: {
       id: string,
-      content: string
+      content: string,
+      subtasks?: {
+        id: string,
+        content: string
+      }[]
     }[]
   },
 }
@@ -35,7 +39,7 @@ export const List = ({ data, listIndex }: Props) => {
             <ul ref={provided.innerRef} {...provided.droppableProps} >
               {
                 data.items.map((item, index) =>
-                  <Item key={index} listItem={item} listIndex={listIndex} index={index} />
+                  <Item key={item.id} listItem={item} listIndex={listIndex} index={index} />
                 )
               }
               {provided.placeholder}
