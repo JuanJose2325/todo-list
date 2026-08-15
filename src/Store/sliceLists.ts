@@ -5,6 +5,7 @@ import { idGenerator } from '../idGenerator'
 export interface Subtask {
   id: string
   content: string
+  done: boolean
 }
 
 export interface ListItem {
@@ -41,7 +42,8 @@ const defaultLists: Lists[] = [
   { title: 'done', items: [] }
 ]
 
-// items saved before the subtasks feature don't have the "subtasks" key
+// items saved before the subtasks feature don't have the "subtasks" key, and
+// subtasks saved before the checkbox don't have the "done" key
 const loadLists = (): Lists[] => {
   const localStorageState = localStorage.getItem('@lists')
 
@@ -52,7 +54,10 @@ const loadLists = (): Lists[] => {
 
     return savedState.lists.map(list => ({
       ...list,
-      items: list.items.map(item => ({ ...item, subtasks: item.subtasks ?? [] }))
+      items: list.items.map(item => ({
+        ...item,
+        subtasks: (item.subtasks ?? []).map(subtask => ({ ...subtask, done: !!subtask.done }))
+      }))
     }))
   } catch {
     return defaultLists
@@ -104,11 +109,25 @@ const slice = createSlice({
 
       if (!item.subtasks) item.subtasks = []
 
-      item.subtasks.push({ id: idGenerator(), content: payload.value })
+      item.subtasks.push({ id: idGenerator(), content: payload.value, done: false })
       save(state)
     },
     deleteSubtask: (state, { payload }) => {
       state.lists[payload.listIndex].items[payload.index].subtasks.splice(payload.subtaskIndex, 1)
+      save(state)
+    },
+    toggleSubtaskDone: (state, { payload }) => {
+      const subtask = state.lists[payload.listIndex].items[payload.index].subtasks[payload.subtaskIndex]
+      subtask.done = !subtask.done
+      save(state)
+    },
+    moveSubtask: (state, { payload }) => {
+      const from = state.lists[payload.fromList].items[payload.fromItem]
+      const to = state.lists[payload.toList].items[payload.toItem]
+
+      const [subtask] = from.subtasks.splice(payload.fromIndex, 1)
+      to.subtasks.splice(payload.toIndex, 0, subtask)
+
       save(state)
     },
     // DRAG AND DROP HANDLERS -------------
@@ -132,7 +151,9 @@ export const {
   moveCard,
   toggleSubtasks,
   addNewSubtask,
-  deleteSubtask
+  deleteSubtask,
+  toggleSubtaskDone,
+  moveSubtask
 } = slice.actions
 
 export const state = ({ lists }: RootState) => lists

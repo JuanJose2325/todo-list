@@ -5,7 +5,6 @@ export const Container = styled.li`
   display: flex;
   flex-direction: column;
   border-bottom: 2px ${colors.color + '40'} solid;
-  cursor: grab;
 `
 
 export const Row = styled.div`
@@ -13,6 +12,7 @@ export const Row = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 8px 0 8px 8px;
+  cursor: grab;
 
   p {
     width: 100%;
@@ -65,6 +65,7 @@ export const Subtasks = styled.div`
   display: flex;
   flex-direction: column;
   padding: 0 0 10px;
+  cursor: default;
 
   ul {
     min-height: 0;
@@ -72,8 +73,10 @@ export const Subtasks = styled.div`
 `
 
 export const AddSubtaskButton = styled.button`
-  align-self: stretch;
-  margin: 10px 10px 0 40px;
+  align-self: center;
+  width: calc(100% - 60px);
+  max-width: 300px;
+  margin-top: 10px;
   padding: 6px 0;
 
   background: ${colors.background};

@@ -9,7 +9,7 @@ import { Subtask } from '../Subtask'
 import { FaCaretRight, FaRegEdit, FaRegTrashAlt } from 'react-icons/fa'
 import { BsList } from 'react-icons/bs'
 
-import { Draggable, DraggableProvided } from 'react-beautiful-dnd'
+import { Draggable, DraggableProvided, Droppable, DroppableProvided } from 'react-beautiful-dnd'
 
 interface itemProps {
   index: number
@@ -20,6 +20,7 @@ interface itemProps {
     subtasks?: {
       id: string
       content: string
+      done?: boolean
     }[]
   }
 }
@@ -52,12 +53,11 @@ export const Item = ({ index, listIndex, listItem }: itemProps) => {
     <Draggable key={listItem.id} draggableId={listItem.id} index={index} >
       {(provided: DraggableProvided) => (
         <Container
-          {...provided.dragHandleProps}
           {...provided.draggableProps}
           ref={provided.innerRef}
           style={{ ...provided.draggableProps.style }}
         >
-          <Row>
+          <Row {...provided.dragHandleProps}>
             <BsList size={24} />
             <Toggle
               onClick={handleToggleSubtasks}
@@ -82,19 +82,24 @@ export const Item = ({ index, listIndex, listItem }: itemProps) => {
           {
             isOpen &&
             <Subtasks>
-              <ul>
-                {
-                  subtasks.map((subtask, subtaskIndex) =>
-                    <Subtask
-                      key={subtask.id}
-                      subtask={subtask}
-                      subtaskIndex={subtaskIndex}
-                      itemIndex={index}
-                      listIndex={listIndex}
-                    />
-                  )
-                }
-              </ul>
+              <Droppable droppableId={`sub:${listIndex}:${index}`} type='SUBTASK'>
+                {(dropProvided: DroppableProvided) => (
+                  <ul ref={dropProvided.innerRef} {...dropProvided.droppableProps}>
+                    {
+                      subtasks.map((subtask, subtaskIndex) =>
+                        <Subtask
+                          key={subtask.id}
+                          subtask={subtask}
+                          subtaskIndex={subtaskIndex}
+                          itemIndex={index}
+                          listIndex={listIndex}
+                        />
+                      )
+                    }
+                    {dropProvided.placeholder}
+                  </ul>
+                )}
+              </Droppable>
               <AddSubtaskButton onClick={openNewSubtaskModal}>
                 <p>new subtask</p>
               </AddSubtaskButton>
