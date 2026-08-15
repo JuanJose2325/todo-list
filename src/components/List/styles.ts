@@ -38,15 +38,10 @@ export const Container = styled.div`
     background: ${colors.background};
   }
   
- ul {
+ > ul {
     height: 100%;
     min-height: calc(100vh - 80px - 64px);
 
-    button {
-      background: none;
-      border-radius: 0;
-    }
-    
     &::-webkit-scrollbar {
       width: 5px;
     }

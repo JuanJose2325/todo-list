@@ -38,7 +38,7 @@ export const EditModal = () => {
           <button onClick={closeEditModal}>
             <FaArrowLeft size={20} />
           </button>
-          <h1>edit item</h1>
+          <h1>{edit.subtaskIndex === null ? 'edit item' : 'edit subtask'}</h1>
           <FaRegEdit size={24} />
         </header>
         <Body className='mt-10 mb-6 px-4'>

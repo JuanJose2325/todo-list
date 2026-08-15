@@ -1,39 +1,31 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { RootState } from '.'
 import { idGenerator } from '../idGenerator'
+import { currentSession, saveLists, Lists } from './storage'
 
-interface Lists {
-  title: string
-  items: {
-    id: string
-    content: string
-  }[]
-}
+export type { Subtask, ListItem, Lists } from './storage'
 
 interface State {
   lists: Lists[]
+  // ids of the items showing their subtasks (not saved, every item starts closed)
+  expandedItems: string[]
 }
 
 export const edit = {
   listIndex: 0,
   itemIndex: 0,
+  subtaskIndex: null as number | null,
   value: ''
 }
 
-const localStorageState = localStorage.getItem('@lists')
+const initialState: State = {
+  lists: currentSession().lists,
+  expandedItems: []
+}
 
-const initialState: State =
-  localStorageState
-    ?
-    JSON.parse(localStorageState)
-    :
-    {
-      lists: [
-        { title: 'todo', items: [] },
-        { title: 'doing', items: [] },
-        { title: 'done', items: [] }
-      ]
-    }
+const save = (state: State) => {
+  saveLists(state.lists)
+}
 
 const slice = createSlice({
   name: 'lists',
@@ -41,16 +33,72 @@ const slice = createSlice({
   reducers: {
     // LISTS HANDLERS -----------------------
     addNewItem: (state, { payload }) => {
-      { state.lists[payload.index].items.push({ id: idGenerator(), content: payload.value }) }
-      localStorage.setItem('@lists', JSON.stringify({ ...state }))
+      state.lists[payload.index].items.push({ id: idGenerator(), content: payload.value, subtasks: [] })
+      save(state)
+    },
+    importItems: (state, { payload }) => {
+      payload.lists.forEach((list: any) => {
+        list.items.forEach((item: any) => {
+          state.lists[list.index].items.push({
+            id: idGenerator(),
+            content: item.content,
+            subtasks: item.subtasks.map((subtask: any) => ({
+              id: idGenerator(),
+              content: subtask.content,
+              done: subtask.done
+            }))
+          })
+        })
+      })
+      save(state)
     },
     editItem: (state, { payload }) => {
-      state.lists[edit.listIndex].items[edit.itemIndex].content = payload
-      localStorage.setItem('@lists', JSON.stringify({ ...state }))
+      const item = state.lists[edit.listIndex].items[edit.itemIndex]
+
+      if (edit.subtaskIndex === null) {
+        item.content = payload
+      } else {
+        item.subtasks[edit.subtaskIndex].content = payload
+      }
+
+      save(state)
     },
     deleteItem: (state, { payload }) => {
-      { state.lists[payload.listIndex].items.splice(payload.index, 1) }
-      localStorage.setItem('@lists', JSON.stringify(state))
+      const [deleted] = state.lists[payload.listIndex].items.splice(payload.index, 1)
+      state.expandedItems = state.expandedItems.filter(id => id !== deleted.id)
+      save(state)
+    },
+    // SUBTASKS HANDLERS --------------------
+    toggleSubtasks: (state, { payload }) => {
+      state.expandedItems = state.expandedItems.includes(payload)
+        ? state.expandedItems.filter(id => id !== payload)
+        : [...state.expandedItems, payload]
+    },
+    addNewSubtask: (state, { payload }) => {
+      const item = state.lists[payload.listIndex].items[payload.index]
+
+      if (!item.subtasks) item.subtasks = []
+
+      item.subtasks.push({ id: idGenerator(), content: payload.value, done: false })
+      save(state)
+    },
+    deleteSubtask: (state, { payload }) => {
+      state.lists[payload.listIndex].items[payload.index].subtasks.splice(payload.subtaskIndex, 1)
+      save(state)
+    },
+    toggleSubtaskDone: (state, { payload }) => {
+      const subtask = state.lists[payload.listIndex].items[payload.index].subtasks[payload.subtaskIndex]
+      subtask.done = !subtask.done
+      save(state)
+    },
+    moveSubtask: (state, { payload }) => {
+      const from = state.lists[payload.fromList].items[payload.fromItem]
+      const to = state.lists[payload.toList].items[payload.toItem]
+
+      const [subtask] = from.subtasks.splice(payload.fromIndex, 1)
+      to.subtasks.splice(payload.toIndex, 0, subtask)
+
+      save(state)
     },
     // DRAG AND DROP HANDLERS -------------
     moveCard: (state, { payload }) => {
@@ -61,12 +109,23 @@ const slice = createSlice({
       stateCopy.lists[payload.toList].items.splice(payload.toIndex, 0, item)
 
       state = stateCopy
-      localStorage.setItem('@lists', JSON.stringify(state))
+      save(state)
     },
   }
 })
 
-export const { addNewItem, deleteItem, editItem, moveCard } = slice.actions
+export const {
+  addNewItem,
+  importItems,
+  deleteItem,
+  editItem,
+  moveCard,
+  toggleSubtasks,
+  addNewSubtask,
+  deleteSubtask,
+  toggleSubtaskDone,
+  moveSubtask
+} = slice.actions
 
 export const state = ({ lists }: RootState) => lists
 

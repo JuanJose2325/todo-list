@@ -1,28 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { RootState } from ".";
+import { currentSession, saveConfig, Config } from "./storage";
 
-interface State {
-  background1: string
-  background2: string
-  glassColor: string
-  opacity: string
-  color: string
-}
+type State = Config
 
-const localStorageConfig = localStorage.getItem('@config')
-
-export const initialState: State =
-  localStorageConfig
-    ?
-    JSON.parse(localStorageConfig)
-    :
-    {
-      background1: '#00c8ff',
-      background2: '#b300ff',
-      glassColor: '#000000',
-      opacity: '40',
-      color: '#ffffff'
-    }
+// the theme belongs to the active session, so each one keeps its own colors
+export const initialState: State = currentSession().config
 
 const slice = createSlice({
   name: 'config',
@@ -35,7 +18,7 @@ const slice = createSlice({
       state.opacity = payload.opacity
       state.color = payload.color
 
-      localStorage.setItem('@config', JSON.stringify(state))
+      saveConfig(state)
     }
 
   }

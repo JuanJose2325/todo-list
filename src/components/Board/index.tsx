@@ -5,7 +5,7 @@ import { List } from '../List';
 import { DragDropContext } from 'react-beautiful-dnd';
 
 import { useSelector, useDispatch } from 'react-redux'
-import { moveCard, state } from '../../Store/sliceLists';
+import { moveCard, moveSubtask, state } from '../../Store/sliceLists';
 import { useEffect } from 'react';
 
 export const Board = () => {
@@ -13,17 +13,38 @@ export const Board = () => {
 
   const dispatch = useDispatch()
 
-  const handleDropEnd = (result: any) => {
-    const { destination, source } = result
+  // subtask droppables are identified as "sub:<listIndex>:<itemIndex>"
+  const parseSubtaskDroppable = (droppableId: string) => {
+    const [, listIndex, itemIndex] = droppableId.split(':')
+    return { listIndex: Number(listIndex), itemIndex: Number(itemIndex) }
+  }
 
-    if (destination) {
-      dispatch(moveCard({
-        fromList: Number(source.droppableId),
-        toList: Number(destination.droppableId),
+  const handleDropEnd = (result: any) => {
+    const { destination, source, type } = result
+
+    if (!destination) return
+
+    if (type === 'SUBTASK') {
+      const from = parseSubtaskDroppable(source.droppableId)
+      const to = parseSubtaskDroppable(destination.droppableId)
+
+      dispatch(moveSubtask({
+        fromList: from.listIndex,
+        fromItem: from.itemIndex,
         fromIndex: source.index,
+        toList: to.listIndex,
+        toItem: to.itemIndex,
         toIndex: destination.index
       }))
+      return
     }
+
+    dispatch(moveCard({
+      fromList: Number(source.droppableId),
+      toList: Number(destination.droppableId),
+      fromIndex: source.index,
+      toIndex: destination.index
+    }))
   }
 
   useEffect(() => {

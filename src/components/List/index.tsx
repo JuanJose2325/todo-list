@@ -12,7 +12,12 @@ interface Props {
     title: string
     items: {
       id: string,
-      content: string
+      content: string,
+      subtasks?: {
+        id: string,
+        content: string,
+        done?: boolean
+      }[]
     }[]
   },
 }
@@ -29,13 +34,13 @@ export const List = ({ data, listIndex }: Props) => {
         {handleIcon()}
         <h1>{data.title}</h1>
       </header>
-      <Droppable droppableId={String(listIndex)}>
+      <Droppable droppableId={String(listIndex)} type='ITEM'>
         {(provided: DroppableProvided) => (
           <>
             <ul ref={provided.innerRef} {...provided.droppableProps} >
               {
                 data.items.map((item, index) =>
-                  <Item key={index} listItem={item} listIndex={listIndex} index={index} />
+                  <Item key={item.id} listItem={item} listIndex={listIndex} index={index} />
                 )
               }
               {provided.placeholder}
